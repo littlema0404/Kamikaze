@@ -13,9 +13,15 @@ struct SettingsView: View {
             Section("Dock") {
                 Toggle("只顯示正在執行的 app", isOn: $settings.showsOnlyRunningApplications)
 
+                Toggle("顯示執行中圓點", isOn: $settings.showsRunningIndicator)
+                    .disabled(settings.showsOnlyRunningApplications)
+                Text(runningIndicatorHint)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+
                 LabeledContent("圖示大小") {
                     HStack {
-                        Slider(value: $settings.iconSize, in: AppSettings.iconSizeRange, step: 1)
+                        Slider(value: $settings.iconSize, in: settings.iconSizeRange, step: 1)
                         Text("\(Int(settings.iconSize)) pt")
                             .monospacedDigit()
                             .frame(width: 44, alignment: .trailing)
@@ -91,6 +97,16 @@ struct SettingsView: View {
                 launchAtLoginRequiresApproval = LaunchAtLogin.requiresApproval
             }
         )
+    }
+
+    private var runningIndicatorHint: String {
+        if settings.showsOnlyRunningApplications {
+            return "只顯示執行中的 app 時不畫圓點，圖示大小最大 30 pt。"
+        }
+        if settings.showsRunningIndicator {
+            return "圓點占用底部空間，圖示大小最大 26 pt；關閉後可到 30 pt。"
+        }
+        return "圖示大小最大 30 pt。"
     }
 
     private func clockPreview(for date: Date) -> String {
