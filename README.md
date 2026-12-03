@@ -21,6 +21,14 @@
 open build/PonyBar.app
 ```
 
+包成 dmg（輸出到 `build/PonyBar-<版本>.dmg`）：
+
+```bash
+./scripts/build-dmg.sh
+```
+
+打開 dmg 後把 PonyBar 拖到「應用程式」即可安裝。dmg 只有 ad-hoc 簽章、沒有經過 Apple 公證，在別台 Mac 第一次開啟會被 Gatekeeper 擋下：在 Finder 對 PonyBar 按右鍵選「打開」，或到「系統設定 → 隱私權與安全性」按「強制打開」。
+
 圖示素材（app icon、選單列 icon、本頁主視覺）由腳本產生：
 
 ```bash
