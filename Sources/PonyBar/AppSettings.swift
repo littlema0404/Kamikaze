@@ -10,8 +10,10 @@ final class AppSettings: ObservableObject {
         static let showsRunningIndicator = "showsRunningIndicator"
         static let showsBrightnessControl = "showsBrightnessControl"
         static let showsVolumeControl = "showsVolumeControl"
+        static let showsMuteControl = "showsMuteControl"
         static let showsClock = "showsClock"
         static let clockFormat = "clockFormat"
+        static let widgetOrder = "widgetOrder"
     }
 
     static let defaultClockFormat = "HH:mm"
@@ -65,8 +67,17 @@ final class AppSettings: ObservableObject {
         didSet { defaults.set(showsVolumeControl, forKey: Key.showsVolumeControl) }
     }
 
+    @Published var showsMuteControl: Bool {
+        didSet { defaults.set(showsMuteControl, forKey: Key.showsMuteControl) }
+    }
+
     @Published var showsClock: Bool {
         didSet { defaults.set(showsClock, forKey: Key.showsClock) }
+    }
+
+    /// Touch Bar 項目由左到右的順序，包含關閉中的項目，重新打開時回到原位。
+    @Published var widgetOrder: [TouchBarWidget] {
+        didSet { defaults.set(widgetOrder.map(\.rawValue), forKey: Key.widgetOrder) }
     }
 
     /// DateFormatter 的 dateFormat，例如 `HH:mm`、`M/d (E) HH:mm`。
@@ -92,9 +103,34 @@ final class AppSettings: ObservableObject {
         showsRunningIndicator = defaults.bool(forKey: Key.showsRunningIndicator)
         iconSize = defaults.double(forKey: Key.iconSize)
         showsBrightnessControl = defaults.bool(forKey: Key.showsBrightnessControl)
-        showsVolumeControl = defaults.bool(forKey: Key.showsVolumeControl)
+        let showsVolumeControl = defaults.bool(forKey: Key.showsVolumeControl)
+        self.showsVolumeControl = showsVolumeControl
+        // 靜音原本跟著音量一起顯示；還沒設定過時沿用音量的開關，升級後畫面不變。
+        showsMuteControl = defaults.object(forKey: Key.showsMuteControl) as? Bool ?? showsVolumeControl
         showsClock = defaults.bool(forKey: Key.showsClock)
         clockFormat = defaults.string(forKey: Key.clockFormat) ?? Self.defaultClockFormat
+        widgetOrder = TouchBarWidget.order(from: defaults.stringArray(forKey: Key.widgetOrder) ?? [])
+    }
+
+    /// Dock 固定開啟，其他項目各自有開關。
+    func isEnabled(_ widget: TouchBarWidget) -> Bool {
+        switch widget {
+        case .dock: true
+        case .brightness: showsBrightnessControl
+        case .volume: showsVolumeControl
+        case .mute: showsMuteControl
+        case .clock: showsClock
+        }
+    }
+
+    func setEnabled(_ isEnabled: Bool, for widget: TouchBarWidget) {
+        switch widget {
+        case .dock: break
+        case .brightness: showsBrightnessControl = isEnabled
+        case .volume: showsVolumeControl = isEnabled
+        case .mute: showsMuteControl = isEnabled
+        case .clock: showsClock = isEnabled
+        }
     }
 
     /// 只顯示執行中的 app 時每個圖示都會有圓點，沒有區分作用，所以不畫。
