@@ -55,19 +55,27 @@ struct SettingsView: View {
                 }
             }
 
-            Section("控制項") {
-                Toggle("螢幕亮度", isOn: $settings.showsBrightnessControl)
-                    .disabled(!DisplayBrightness.isAvailable)
-                if !DisplayBrightness.isAvailable {
-                    Text("找不到可調整亮度的內建螢幕。")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
+            Section {
+                TouchBarPreview(settings: settings)
+                List {
+                    ForEach(settings.widgetOrder) { widget in
+                        WidgetRow(widget: widget, settings: settings)
+                    }
+                    .onMove { source, destination in
+                        settings.widgetOrder.move(fromOffsets: source, toOffset: destination)
+                    }
                 }
-                Toggle("音量", isOn: $settings.showsVolumeControl)
+                .listStyle(.plain)
+                .scrollDisabled(true)
+                .frame(height: CGFloat(settings.widgetOrder.count) * WidgetRow.listRowPitch)
+                Text("上下拖動調整順序。Dock 會填滿剩下的空間，排在 Dock 前面的項目靠左、後面的靠右。")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            } header: {
+                Text("Touch Bar 項目")
             }
 
             Section("時間") {
-                Toggle("顯示時間", isOn: $settings.showsClock)
                 TextField("格式", text: $settings.clockFormat, prompt: Text(AppSettings.defaultClockFormat))
                     .disabled(!settings.showsClock)
                 TimelineView(.periodic(from: .now, by: 1)) { context in
