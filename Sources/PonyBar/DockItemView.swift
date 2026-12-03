@@ -8,6 +8,7 @@ final class DockItemView: NSScrubberItemView {
     private let runningIndicator = NSView()
     private let activeBackground = NSView()
     private var iconSize: CGFloat = 24
+    private var showsRunningIndicator = true
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -34,19 +35,20 @@ final class DockItemView: NSScrubberItemView {
     override func layout() {
         super.layout()
         activeBackground.frame = bounds.insetBy(dx: 1, dy: 0)
-        // 底部 4pt 留給執行中圓點，圖示在上方剩下的空間置中。
-        let indicatorAreaHeight: CGFloat = 4
+        // 顯示圓點時底部 4pt 留給圓點，圖示在上方剩下的空間置中；不顯示時用滿整個高度。
+        let indicatorAreaHeight: CGFloat = showsRunningIndicator ? 4 : 0
         let iconY = indicatorAreaHeight + (bounds.height - indicatorAreaHeight - iconSize) / 2
         iconView.frame = NSRect(x: (bounds.width - iconSize) / 2, y: iconY, width: iconSize, height: iconSize)
         runningIndicator.frame = NSRect(x: (bounds.width - 3) / 2, y: 0.5, width: 3, height: 3)
     }
 
-    /// `showsRunningIndicator` 為 false 時不畫執行中的圓點：只顯示執行中的 app 時，每個都會有圓點，沒有區分作用。
+    /// `showsRunningIndicator` 為 false 時不畫執行中的圓點，圖示也不必為圓點讓出底部空間。
     func configure(with item: DockItem, showsRunningIndicator: Bool, iconSize: CGFloat) {
         self.iconSize = iconSize
+        self.showsRunningIndicator = showsRunningIndicator
         needsLayout = true
         let icon = NSWorkspace.shared.icon(forFile: item.url.path)
-        icon.size = NSSize(width: 48, height: 48)
+        icon.size = NSSize(width: 64, height: 64)
         iconView.image = icon
         runningIndicator.isHidden = !(showsRunningIndicator && item.isRunning)
         activeBackground.isHidden = !item.isActive

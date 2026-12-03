@@ -281,7 +281,7 @@ final class DockTouchBarController: NSObject {
         let newEntries = DockItemProvider.currentEntries(
             showsOnlyRunningApplications: settings.showsOnlyRunningApplications
         )
-        let newShowsRunningIndicator = !settings.showsOnlyRunningApplications
+        let newShowsRunningIndicator = settings.displaysRunningIndicator
         let newIconSize = CGFloat(settings.iconSize)
         if newEntries != entries || newShowsRunningIndicator != showsRunningIndicator || newIconSize != renderedIconSize {
             entries = newEntries
