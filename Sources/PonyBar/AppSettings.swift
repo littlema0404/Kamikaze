@@ -14,6 +14,7 @@ final class AppSettings: ObservableObject {
         static let showsClock = "showsClock"
         static let clockFormat = "clockFormat"
         static let widgetOrder = "widgetOrder"
+        static let showsMenuBarIcon = "showsMenuBarIcon"
     }
 
     static let defaultClockFormat = "HH:mm"
@@ -75,6 +76,11 @@ final class AppSettings: ObservableObject {
         didSet { defaults.set(showsClock, forKey: Key.showsClock) }
     }
 
+    /// 隱藏時，再次打開 PonyBar 會顯示設定視窗，見 `AppDelegate.applicationShouldHandleReopen`。
+    @Published var showsMenuBarIcon: Bool {
+        didSet { defaults.set(showsMenuBarIcon, forKey: Key.showsMenuBarIcon) }
+    }
+
     /// Touch Bar 項目由左到右的順序，包含關閉中的項目，重新打開時回到原位。
     @Published var widgetOrder: [TouchBarWidget] {
         didSet { defaults.set(widgetOrder.map(\.rawValue), forKey: Key.widgetOrder) }
@@ -96,6 +102,7 @@ final class AppSettings: ObservableObject {
             Key.showsVolumeControl: false,
             Key.showsClock: false,
             Key.clockFormat: Self.defaultClockFormat,
+            Key.showsMenuBarIcon: true,
         ])
 
         showsOnlyRunningApplications = defaults.bool(forKey: Key.showsOnlyRunningApplications)
@@ -109,6 +116,7 @@ final class AppSettings: ObservableObject {
         showsMuteControl = defaults.object(forKey: Key.showsMuteControl) as? Bool ?? showsVolumeControl
         showsClock = defaults.bool(forKey: Key.showsClock)
         clockFormat = defaults.string(forKey: Key.clockFormat) ?? Self.defaultClockFormat
+        showsMenuBarIcon = defaults.bool(forKey: Key.showsMenuBarIcon)
         widgetOrder = TouchBarWidget.order(from: defaults.stringArray(forKey: Key.widgetOrder) ?? [])
     }
 

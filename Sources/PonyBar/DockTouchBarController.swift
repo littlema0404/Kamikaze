@@ -150,8 +150,7 @@ final class DockTouchBarController: NSObject {
         SystemTouchBar.removeSystemTrayItem(trayItem)
     }
 
-    @discardableResult
-    func present() -> Bool {
+    private func present() {
         SystemTouchBar.present(touchBar, trayIdentifier: Self.trayIdentifier, coversControlStrip: true)
     }
 

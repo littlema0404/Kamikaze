@@ -39,6 +39,12 @@ struct SettingsView: View {
             }
 
             Section("一般") {
+                Toggle("在選單列顯示圖示", isOn: $settings.showsMenuBarIcon)
+                if !settings.showsMenuBarIcon {
+                    Text("從 Finder、Launchpad 或 Spotlight 再次打開 PonyBar 會顯示這個設定視窗。")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
                 Toggle("登入時自動開啟", isOn: launchAtLoginBinding)
                 if launchAtLoginRequiresApproval {
                     HStack {
@@ -52,6 +58,10 @@ struct SettingsView: View {
                     Text(launchAtLoginError)
                         .font(.callout)
                         .foregroundStyle(.red)
+                }
+                // 隱藏選單列圖示時，選單裡的「結束」也看不到，這裡留一個結束的地方。
+                LabeledContent("結束 PonyBar") {
+                    Button("結束") { NSApp.terminate(nil) }
                 }
             }
 

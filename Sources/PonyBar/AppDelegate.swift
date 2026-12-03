@@ -1,10 +1,12 @@
 import AppKit
+import Combine
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let settings = AppSettings()
     private lazy var dockTouchBarController = DockTouchBarController(settings: settings)
     private lazy var settingsWindowController = SettingsWindowController(settings: settings)
     private var statusItem: NSStatusItem?
+    private var menuBarIconSubscription: AnyCancellable?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         setUpStatusItem()
@@ -15,29 +17,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         dockTouchBarController.stop()
     }
 
+    /// 已在執行時再次打開 PonyBar（Finder、Launchpad、Spotlight）就顯示設定視窗。
+    /// 隱藏選單列圖示後，這是回到設定的入口。
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        settingsWindowController.show()
+        return false
+    }
+
     private func setUpStatusItem() {
         let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         statusItem.button?.image = .ponyBarTemplate
 
         let menu = NSMenu()
-        menu.addItem(withTitle: "在 Touch Bar 顯示 Dock", action: #selector(showDock), keyEquivalent: "")
-            .target = self
         menu.addItem(withTitle: "設定…", action: #selector(showSettings), keyEquivalent: ",")
             .target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: "結束 PonyBar", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         statusItem.menu = menu
 
-        self.statusItem = statusItem
-    }
-
-    @objc private func showDock() {
-        if !dockTouchBarController.present() {
-            let alert = NSAlert()
-            alert.messageText = "無法顯示在 Touch Bar"
-            alert.informativeText = "這個 macOS 版本找不到 system modal touch bar 的 API。"
-            alert.runModal()
+        menuBarIconSubscription = settings.$showsMenuBarIcon.sink { isVisible in
+            statusItem.isVisible = isVisible
         }
+
+        self.statusItem = statusItem
     }
 
     @objc private func showSettings() {
