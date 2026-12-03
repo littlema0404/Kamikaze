@@ -87,8 +87,8 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 440)
-        .fixedSize(horizontal: false, vertical: true)
+        // 視窗比內容矮時 Form 會自己捲動，所以只限制最小尺寸。
+        .frame(minWidth: 440, minHeight: 360)
     }
 
     private var launchAtLoginBinding: Binding<Bool> {
@@ -124,16 +124,28 @@ struct SettingsView: View {
 
 /// 設定視窗。PonyBar 沒有 Dock 圖示，打開時要主動把 app 帶到前景。
 final class SettingsWindowController: NSWindowController {
+    private static let frameAutosaveName = "PonyBarSettingsWindow"
+    private static let defaultContentSize = NSSize(width: 480, height: 760)
+
     convenience init(settings: AppSettings) {
-        let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(settings: settings)))
+        let hostingController = NSHostingController(rootView: SettingsView(settings: settings))
+        // 只讓 SwiftUI 決定最小尺寸，視窗大小交給使用者拖動。
+        hostingController.sizingOptions = [.minSize]
+
+        let window = NSWindow(contentViewController: hostingController)
         window.title = "PonyBar 設定"
-        window.styleMask = [.titled, .closable]
+        window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         window.isReleasedWhenClosed = false
+        window.setContentSize(Self.defaultContentSize)
+        // 記住使用者調整過的大小與位置；第一次打開時置中。
+        if !window.setFrameUsingName(Self.frameAutosaveName) {
+            window.center()
+        }
+        window.setFrameAutosaveName(Self.frameAutosaveName)
         self.init(window: window)
     }
 
     func show() {
-        window?.center()
         NSApp.activate(ignoringOtherApps: true)
         showWindow(nil)
         window?.makeKeyAndOrderFront(nil)
