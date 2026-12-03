@@ -7,6 +7,7 @@ final class AppSettings: ObservableObject {
         static let showsOnlyRunningApplications = "showsOnlyRunningApplications"
         static let itemSpacing = "itemSpacing"
         static let iconSize = "iconSize"
+        static let showsRunningIndicator = "showsRunningIndicator"
         static let showsBrightnessControl = "showsBrightnessControl"
         static let showsVolumeControl = "showsVolumeControl"
         static let showsClock = "showsClock"
@@ -15,8 +16,10 @@ final class AppSettings: ObservableObject {
 
     static let defaultClockFormat = "HH:mm"
     static let itemSpacingRange: ClosedRange<Double> = 0...24
-    /// Touch Bar 高 30pt，底部留 4pt 給執行中圓點，圖示最大 26pt。
-    static let iconSizeRange: ClosedRange<Double> = 16...26
+    static let minimumIconSize: Double = 16
+    /// Touch Bar 高 30pt；顯示執行中圓點時底部要留 4pt，圖示最大 26pt。
+    static let maximumIconSizeWithIndicator: Double = 26
+    static let maximumIconSizeWithoutIndicator: Double = 30
     static let defaultIconSize: Double = 24
 
     /// 依使用者設定的格式建立時間 formatter。星期與月份固定用英文（例如 Fri、Dec），不跟系統語系。
@@ -30,12 +33,23 @@ final class AppSettings: ObservableObject {
     private let defaults: UserDefaults
 
     @Published var showsOnlyRunningApplications: Bool {
-        didSet { defaults.set(showsOnlyRunningApplications, forKey: Key.showsOnlyRunningApplications) }
+        didSet {
+            defaults.set(showsOnlyRunningApplications, forKey: Key.showsOnlyRunningApplications)
+            clampIconSize()
+        }
     }
 
     /// Touch Bar 上 app 圖示之間的間距（pt）。
     @Published var itemSpacing: Double {
         didSet { defaults.set(itemSpacing, forKey: Key.itemSpacing) }
+    }
+
+    /// 是否在 app 圖示下方畫執行中的圓點。實際是否顯示見 `displaysRunningIndicator`。
+    @Published var showsRunningIndicator: Bool {
+        didSet {
+            defaults.set(showsRunningIndicator, forKey: Key.showsRunningIndicator)
+            clampIconSize()
+        }
     }
 
     /// Touch Bar 上 Dock 圖示的邊長（pt）。
@@ -66,6 +80,7 @@ final class AppSettings: ObservableObject {
             Key.showsOnlyRunningApplications: false,
             Key.itemSpacing: 0.0,
             Key.iconSize: Self.defaultIconSize,
+            Key.showsRunningIndicator: true,
             Key.showsBrightnessControl: false,
             Key.showsVolumeControl: false,
             Key.showsClock: false,
@@ -74,10 +89,30 @@ final class AppSettings: ObservableObject {
 
         showsOnlyRunningApplications = defaults.bool(forKey: Key.showsOnlyRunningApplications)
         itemSpacing = defaults.double(forKey: Key.itemSpacing)
+        showsRunningIndicator = defaults.bool(forKey: Key.showsRunningIndicator)
         iconSize = defaults.double(forKey: Key.iconSize)
         showsBrightnessControl = defaults.bool(forKey: Key.showsBrightnessControl)
         showsVolumeControl = defaults.bool(forKey: Key.showsVolumeControl)
         showsClock = defaults.bool(forKey: Key.showsClock)
         clockFormat = defaults.string(forKey: Key.clockFormat) ?? Self.defaultClockFormat
+    }
+
+    /// 只顯示執行中的 app 時每個圖示都會有圓點，沒有區分作用，所以不畫。
+    var displaysRunningIndicator: Bool {
+        showsRunningIndicator && !showsOnlyRunningApplications
+    }
+
+    /// 不畫圓點時圖示可以用滿 Touch Bar 的高度。
+    var iconSizeRange: ClosedRange<Double> {
+        let maximum = displaysRunningIndicator ? Self.maximumIconSizeWithIndicator : Self.maximumIconSizeWithoutIndicator
+        return Self.minimumIconSize...maximum
+    }
+
+    /// 圓點重新出現時，把超出上限的圖示大小縮回來。
+    private func clampIconSize() {
+        let range = iconSizeRange
+        if !range.contains(iconSize) {
+            iconSize = min(max(iconSize, range.lowerBound), range.upperBound)
+        }
     }
 }
