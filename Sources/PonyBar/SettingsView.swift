@@ -1,0 +1,117 @@
+import AppKit
+import SwiftUI
+
+struct SettingsView: View {
+    @ObservedObject var settings: AppSettings
+
+    @State private var launchesAtLogin = LaunchAtLogin.isEnabled
+    @State private var launchAtLoginRequiresApproval = LaunchAtLogin.requiresApproval
+    @State private var launchAtLoginError: String?
+
+    var body: some View {
+        Form {
+            Section("Dock") {
+                Toggle("只顯示正在執行的 app", isOn: $settings.showsOnlyRunningApplications)
+
+                LabeledContent("圖示大小") {
+                    HStack {
+                        Slider(value: $settings.iconSize, in: AppSettings.iconSizeRange, step: 1)
+                        Text("\(Int(settings.iconSize)) pt")
+                            .monospacedDigit()
+                            .frame(width: 44, alignment: .trailing)
+                    }
+                }
+
+                LabeledContent("App 間距") {
+                    HStack {
+                        Slider(value: $settings.itemSpacing, in: AppSettings.itemSpacingRange, step: 1)
+                        Text("\(Int(settings.itemSpacing)) pt")
+                            .monospacedDigit()
+                            .frame(width: 44, alignment: .trailing)
+                    }
+                }
+            }
+
+            Section("一般") {
+                Toggle("登入時自動開啟", isOn: launchAtLoginBinding)
+                if launchAtLoginRequiresApproval {
+                    HStack {
+                        Text("需要在系統設定的登入項目中允許 PonyBar。")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                        Button("打開系統設定") { LaunchAtLogin.openSystemSettings() }
+                    }
+                }
+                if let launchAtLoginError {
+                    Text(launchAtLoginError)
+                        .font(.callout)
+                        .foregroundStyle(.red)
+                }
+            }
+
+            Section("控制項") {
+                Toggle("螢幕亮度", isOn: $settings.showsBrightnessControl)
+                    .disabled(!DisplayBrightness.isAvailable)
+                if !DisplayBrightness.isAvailable {
+                    Text("找不到可調整亮度的內建螢幕。")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+                Toggle("音量", isOn: $settings.showsVolumeControl)
+            }
+
+            Section("時間") {
+                Toggle("顯示時間", isOn: $settings.showsClock)
+                TextField("格式", text: $settings.clockFormat, prompt: Text(AppSettings.defaultClockFormat))
+                    .disabled(!settings.showsClock)
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    LabeledContent("預覽", value: clockPreview(for: context.date))
+                }
+                Text("例如：HH:mm、h:mm a、E M/d HH:mm（Fri 12/4 14:30）、EEEE（Friday）")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+        .frame(width: 440)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var launchAtLoginBinding: Binding<Bool> {
+        Binding(
+            get: { launchesAtLogin },
+            set: { isEnabled in
+                do {
+                    try LaunchAtLogin.setEnabled(isEnabled)
+                    launchAtLoginError = nil
+                } catch {
+                    launchAtLoginError = "無法變更登入項目：\(error.localizedDescription)"
+                }
+                launchesAtLogin = LaunchAtLogin.isEnabled
+                launchAtLoginRequiresApproval = LaunchAtLogin.requiresApproval
+            }
+        )
+    }
+
+    private func clockPreview(for date: Date) -> String {
+        AppSettings.makeClockFormatter(format: settings.clockFormat).string(from: date)
+    }
+}
+
+/// 設定視窗。PonyBar 沒有 Dock 圖示，打開時要主動把 app 帶到前景。
+final class SettingsWindowController: NSWindowController {
+    convenience init(settings: AppSettings) {
+        let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(settings: settings)))
+        window.title = "PonyBar 設定"
+        window.styleMask = [.titled, .closable]
+        window.isReleasedWhenClosed = false
+        self.init(window: window)
+    }
+
+    func show() {
+        window?.center()
+        NSApp.activate(ignoringOtherApps: true)
+        showWindow(nil)
+        window?.makeKeyAndOrderFront(nil)
+    }
+}
