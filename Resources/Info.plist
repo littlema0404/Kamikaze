@@ -3,7 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>zh_TW</string>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>PonyBar</string>
 	<key>CFBundleExecutable</key>
 	<string>PonyBar</string>
 	<key>CFBundleIconFile</key>
@@ -12,9 +14,12 @@
 	<string>com.pony.PonyBar</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>zh-Hant</string>
+	</array>
 	<key>CFBundleName</key>
-	<string>PonyBar</string>
-	<key>CFBundleDisplayName</key>
 	<string>PonyBar</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>

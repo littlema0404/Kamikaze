@@ -29,10 +29,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem.button?.image = .ponyBarTemplate
 
         let menu = NSMenu()
-        menu.addItem(withTitle: "設定…", action: #selector(showSettings), keyEquivalent: ",")
+        menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(showSettings), keyEquivalent: ",")
             .target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "結束 PonyBar", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: String(localized: "Quit PonyBar"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         statusItem.menu = menu
 
         menuBarIconSubscription = settings.$showsMenuBarIcon.sink { isVisible in

@@ -19,6 +19,8 @@ cp "$ROOT_DIR/Resources/AppIcon.icns" \
    "$ROOT_DIR/Resources/MenuBarIcon.png" \
    "$ROOT_DIR/Resources/MenuBarIcon@2x.png" \
    "$APP_DIR/Contents/Resources/"
+# 語系檔
+cp -R "$ROOT_DIR"/Resources/*.lproj "$APP_DIR/Contents/Resources/"
 
 codesign --force --sign - "$APP_DIR"
 

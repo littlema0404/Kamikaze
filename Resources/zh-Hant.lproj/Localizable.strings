@@ -1,0 +1,39 @@
+/* 選單列 */
+"Settings…" = "設定…";
+"Quit PonyBar" = "結束 PonyBar";
+
+/* 設定視窗 */
+"PonyBar Settings" = "PonyBar 設定";
+
+"Show only running apps" = "只顯示正在執行的 app";
+"Show running indicators" = "顯示執行中圓點";
+"Running indicators are hidden when showing only running apps. Icon size can go up to 30 pt." = "只顯示執行中的 app 時不畫圓點，圖示大小最大 30 pt。";
+"Running indicators use the bottom of the bar, so icon size is limited to 26 pt. Turn them off to go up to 30 pt." = "圓點占用底部空間，圖示大小最大 26 pt；關閉後可到 30 pt。";
+"Icon size can go up to 30 pt." = "圖示大小最大 30 pt。";
+"Icon size" = "圖示大小";
+"App spacing" = "App 間距";
+
+"General" = "一般";
+"Show icon in menu bar" = "在選單列顯示圖示";
+"Open PonyBar again from Finder, Launchpad, or Spotlight to show this settings window." = "從 Finder、Launchpad 或 Spotlight 再次打開 PonyBar 會顯示這個設定視窗。";
+"Launch at login" = "登入時自動開啟";
+"Allow PonyBar in Login Items in System Settings." = "需要在系統設定的登入項目中允許 PonyBar。";
+"Open System Settings" = "打開系統設定";
+"Couldn't change login item: %@" = "無法變更登入項目：%@";
+"Quit" = "結束";
+
+"Touch Bar Items" = "Touch Bar 項目";
+"Touch Bar Preview" = "Touch Bar 預覽";
+"Drag to reorder. The Dock fills the remaining space; items before it align left and items after it align right." = "上下拖動調整順序。Dock 會填滿剩下的空間，排在 Dock 前面的項目靠左、後面的靠右。";
+"Always on" = "固定開啟";
+"No built-in display with adjustable brightness" = "找不到可調整亮度的內建螢幕";
+
+"Clock" = "時間";
+"Format" = "格式";
+"Preview" = "預覽";
+"Examples: HH:mm, h:mm a, E M/d HH:mm (Fri 12/4 14:30), EEEE (Friday)" = "例如：HH:mm、h:mm a、E M/d HH:mm（Fri 12/4 14:30）、EEEE（Friday）";
+
+/* Touch Bar 項目名稱 */
+"Brightness" = "螢幕亮度";
+"Volume" = "音量";
+"Mute" = "靜音";

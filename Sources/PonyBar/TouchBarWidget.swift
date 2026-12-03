@@ -14,10 +14,10 @@ enum TouchBarWidget: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .dock: "Dock"
-        case .brightness: "螢幕亮度"
-        case .volume: "音量"
-        case .mute: "靜音"
-        case .clock: "時間"
+        case .brightness: String(localized: "Brightness")
+        case .volume: String(localized: "Volume")
+        case .mute: String(localized: "Mute")
+        case .clock: String(localized: "Clock")
         }
     }
 

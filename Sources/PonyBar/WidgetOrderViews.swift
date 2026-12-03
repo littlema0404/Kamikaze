@@ -27,7 +27,7 @@ struct WidgetRow: View {
             }
             Spacer()
             if widget == .dock {
-                Text("固定開啟")
+                Text("Always on")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             } else {
@@ -51,7 +51,7 @@ struct WidgetRow: View {
     }
 
     private var note: String? {
-        isAvailable ? nil : "找不到可調整亮度的內建螢幕"
+        isAvailable ? nil : String(localized: "No built-in display with adjustable brightness")
     }
 
     private var enabledBinding: Binding<Bool> {
@@ -102,7 +102,7 @@ struct TouchBarPreview: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 6).fill(.black))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Touch Bar 預覽")
+        .accessibilityLabel("Touch Bar Preview")
     }
 
     private var displayedWidgets: [TouchBarWidget] {

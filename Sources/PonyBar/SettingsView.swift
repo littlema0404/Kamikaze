@@ -11,15 +11,15 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section("Dock") {
-                Toggle("只顯示正在執行的 app", isOn: $settings.showsOnlyRunningApplications)
+                Toggle("Show only running apps", isOn: $settings.showsOnlyRunningApplications)
 
-                Toggle("顯示執行中圓點", isOn: $settings.showsRunningIndicator)
+                Toggle("Show running indicators", isOn: $settings.showsRunningIndicator)
                     .disabled(settings.showsOnlyRunningApplications)
                 Text(runningIndicatorHint)
                     .font(.callout)
                     .foregroundStyle(.secondary)
 
-                LabeledContent("圖示大小") {
+                LabeledContent("Icon size") {
                     HStack {
                         Slider(value: $settings.iconSize, in: settings.iconSizeRange, step: 1)
                         Text("\(Int(settings.iconSize)) pt")
@@ -28,7 +28,7 @@ struct SettingsView: View {
                     }
                 }
 
-                LabeledContent("App 間距") {
+                LabeledContent("App spacing") {
                     HStack {
                         Slider(value: $settings.itemSpacing, in: AppSettings.itemSpacingRange, step: 1)
                         Text("\(Int(settings.itemSpacing)) pt")
@@ -38,20 +38,20 @@ struct SettingsView: View {
                 }
             }
 
-            Section("一般") {
-                Toggle("在選單列顯示圖示", isOn: $settings.showsMenuBarIcon)
+            Section("General") {
+                Toggle("Show icon in menu bar", isOn: $settings.showsMenuBarIcon)
                 if !settings.showsMenuBarIcon {
-                    Text("從 Finder、Launchpad 或 Spotlight 再次打開 PonyBar 會顯示這個設定視窗。")
+                    Text("Open PonyBar again from Finder, Launchpad, or Spotlight to show this settings window.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
-                Toggle("登入時自動開啟", isOn: launchAtLoginBinding)
+                Toggle("Launch at login", isOn: launchAtLoginBinding)
                 if launchAtLoginRequiresApproval {
                     HStack {
-                        Text("需要在系統設定的登入項目中允許 PonyBar。")
+                        Text("Allow PonyBar in Login Items in System Settings.")
                             .font(.callout)
                             .foregroundStyle(.secondary)
-                        Button("打開系統設定") { LaunchAtLogin.openSystemSettings() }
+                        Button("Open System Settings") { LaunchAtLogin.openSystemSettings() }
                     }
                 }
                 if let launchAtLoginError {
@@ -60,8 +60,8 @@ struct SettingsView: View {
                         .foregroundStyle(.red)
                 }
                 // 隱藏選單列圖示時，選單裡的「結束」也看不到，這裡留一個結束的地方。
-                LabeledContent("結束 PonyBar") {
-                    Button("結束") { NSApp.terminate(nil) }
+                LabeledContent("Quit PonyBar") {
+                    Button("Quit") { NSApp.terminate(nil) }
                 }
             }
 
@@ -78,20 +78,20 @@ struct SettingsView: View {
                 .listStyle(.plain)
                 .scrollDisabled(true)
                 .frame(height: CGFloat(settings.widgetOrder.count) * WidgetRow.listRowPitch)
-                Text("上下拖動調整順序。Dock 會填滿剩下的空間，排在 Dock 前面的項目靠左、後面的靠右。")
+                Text("Drag to reorder. The Dock fills the remaining space; items before it align left and items after it align right.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             } header: {
-                Text("Touch Bar 項目")
+                Text("Touch Bar Items")
             }
 
-            Section("時間") {
-                TextField("格式", text: $settings.clockFormat, prompt: Text(AppSettings.defaultClockFormat))
+            Section("Clock") {
+                TextField("Format", text: $settings.clockFormat, prompt: Text(AppSettings.defaultClockFormat))
                     .disabled(!settings.showsClock)
                 TimelineView(.periodic(from: .now, by: 1)) { context in
-                    LabeledContent("預覽", value: clockPreview(for: context.date))
+                    LabeledContent("Preview", value: clockPreview(for: context.date))
                 }
-                Text("例如：HH:mm、h:mm a、E M/d HH:mm（Fri 12/4 14:30）、EEEE（Friday）")
+                Text("Examples: HH:mm, h:mm a, E M/d HH:mm (Fri 12/4 14:30), EEEE (Friday)")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
@@ -109,7 +109,7 @@ struct SettingsView: View {
                     try LaunchAtLogin.setEnabled(isEnabled)
                     launchAtLoginError = nil
                 } catch {
-                    launchAtLoginError = "無法變更登入項目：\(error.localizedDescription)"
+                    launchAtLoginError = String(localized: "Couldn't change login item: \(error.localizedDescription)")
                 }
                 launchesAtLogin = LaunchAtLogin.isEnabled
                 launchAtLoginRequiresApproval = LaunchAtLogin.requiresApproval
@@ -119,12 +119,12 @@ struct SettingsView: View {
 
     private var runningIndicatorHint: String {
         if settings.showsOnlyRunningApplications {
-            return "只顯示執行中的 app 時不畫圓點，圖示大小最大 30 pt。"
+            return String(localized: "Running indicators are hidden when showing only running apps. Icon size can go up to 30 pt.")
         }
         if settings.showsRunningIndicator {
-            return "圓點占用底部空間，圖示大小最大 26 pt；關閉後可到 30 pt。"
+            return String(localized: "Running indicators use the bottom of the bar, so icon size is limited to 26 pt. Turn them off to go up to 30 pt.")
         }
-        return "圖示大小最大 30 pt。"
+        return String(localized: "Icon size can go up to 30 pt.")
     }
 
     private func clockPreview(for date: Date) -> String {
@@ -143,7 +143,7 @@ final class SettingsWindowController: NSWindowController {
         hostingController.sizingOptions = [.minSize]
 
         let window = NSWindow(contentViewController: hostingController)
-        window.title = "PonyBar 設定"
+        window.title = String(localized: "PonyBar Settings")
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         window.isReleasedWhenClosed = false
         window.setContentSize(Self.defaultContentSize)
