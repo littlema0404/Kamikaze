@@ -187,26 +187,38 @@ final class DockTouchBarController: NSObject {
         settings.showsBrightnessControl && DisplayBrightness.isAvailable
     }
 
-    /// Dock 靠左，控制項靠右；展開中的控制項在按鈕右邊多一個 slider。
+    /// 依使用者排的順序列出開著的項目；展開中的亮度或音量在按鈕右邊多一個 slider。
+    /// Dock 後面插 flexibleSpace：排在 Dock 前面的項目靠左，後面的靠右。
     private var currentIdentifiers: [NSTouchBarItem.Identifier] {
-        var controlIdentifiers: [NSTouchBarItem.Identifier] = []
-        if showsBrightnessControl {
-            controlIdentifiers.append(Self.brightnessButtonIdentifier)
-            if expandedControl == .brightness {
-                controlIdentifiers.append(Self.brightnessSliderIdentifier)
+        settings.widgetOrder.flatMap { widget -> [NSTouchBarItem.Identifier] in
+            guard isDisplayed(widget) else { return [] }
+            switch widget {
+            case .dock:
+                return [Self.dockIdentifier, .flexibleSpace]
+            case .brightness:
+                return expandedControl == .brightness
+                    ? [Self.brightnessButtonIdentifier, Self.brightnessSliderIdentifier]
+                    : [Self.brightnessButtonIdentifier]
+            case .volume:
+                return expandedControl == .volume
+                    ? [Self.volumeButtonIdentifier, Self.volumeSliderIdentifier]
+                    : [Self.volumeButtonIdentifier]
+            case .mute:
+                return [Self.muteIdentifier]
+            case .clock:
+                return [Self.clockIdentifier]
             }
         }
-        if settings.showsVolumeControl {
-            controlIdentifiers.append(Self.volumeButtonIdentifier)
-            if expandedControl == .volume {
-                controlIdentifiers.append(Self.volumeSliderIdentifier)
-            }
-            controlIdentifiers.append(Self.muteIdentifier)
+    }
+
+    /// 亮度在沒有內建螢幕時即使開著也不顯示。
+    private func isDisplayed(_ widget: TouchBarWidget) -> Bool {
+        switch widget {
+        case .brightness:
+            showsBrightnessControl
+        default:
+            settings.isEnabled(widget)
         }
-        if settings.showsClock {
-            controlIdentifiers.append(Self.clockIdentifier)
-        }
-        return [Self.dockIdentifier, .flexibleSpace] + controlIdentifiers
     }
 
     private func updateItemIdentifiers() {
@@ -379,10 +391,10 @@ final class DockTouchBarController: NSObject {
         if showsBrightnessControl, let brightness = DisplayBrightness.brightness {
             syncSlider(brightnessSlider, to: brightness)
         }
-        if settings.showsVolumeControl {
-            if let volume = SystemVolume.volume {
-                syncSlider(volumeSlider, to: volume)
-            }
+        if settings.showsVolumeControl, let volume = SystemVolume.volume {
+            syncSlider(volumeSlider, to: volume)
+        }
+        if settings.showsVolumeControl || settings.showsMuteControl {
             refreshVolumeButtons()
         }
     }
