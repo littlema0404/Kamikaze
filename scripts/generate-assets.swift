@@ -1,5 +1,5 @@
 #!/usr/bin/env swift
-// 產生 PonyBar 的視覺素材（方案 D：馬蹄鐵 Dock）。
+// 產生 Kamikaze 的視覺素材（K2：直條加兩個四分之一圓、彼此留縫拼成的 K）。
 //
 //   swift scripts/generate-assets.swift
 //
@@ -28,16 +28,9 @@ func color(_ hex: UInt32) -> NSColor {
 }
 
 enum Palette {
-    static let iconBackground = color(0x0F6E56)
-    static let heroBackground = color(0x04342C)
-    static let heroHorseshoe = color(0x5DCAA5)
-    static let heroTagline = color(0x9FE1CB)
-    static let blue = color(0x378ADD)
-    static let amber = color(0xEF9F27)
-    static let red = color(0xE24B4A)
-    static let purple = color(0x7F77DD)
-    static let pink = color(0xD4537E)
-    static let green = color(0x1D9E75)
+    static let background = color(0x1C1613)
+    static let iceBlue = color(0x4E97BD)
+    static let cream = color(0xEEDFC4)
 }
 
 // MARK: - 繪圖工具
@@ -79,30 +72,74 @@ func writePNG(_ bitmap: NSBitmapImageRep, to url: URL) throws {
     try bitmap.representation(using: .png, properties: [:])!.write(to: url)
 }
 
-/// 開口朝上的馬蹄鐵：左右兩條直線往下，底部是半圓。
-func horseshoePath(left: CGFloat, right: CGFloat, top: CGFloat, arcCenterY: CGFloat, lineWidth: CGFloat) -> NSBezierPath {
-    let radius = (right - left) / 2
-    let path = NSBezierPath()
-    path.move(to: NSPoint(x: left, y: top))
-    path.line(to: NSPoint(x: left, y: arcCenterY))
-    // y 軸朝下時，角度從 180° 遞減到 0° 會經過 90°（正下方）。
-    path.appendArc(
-        withCenter: NSPoint(x: left + radius, y: arcCenterY),
-        radius: radius,
-        startAngle: 180,
-        endAngle: 0,
-        clockwise: true
+// MARK: - K 字
+
+/// K 由三塊組成：左邊直條、右上實心四分之一圓、右下一束同心弧線，三塊之間留縫。
+struct KGeometry {
+    var bar: NSRect
+    /// 上臂四分之一圓的圓心在左上角，往右下長出去。
+    var armCenter: NSPoint
+    var armRadius: CGFloat
+    /// 下臂弧線的圓心在左下角，從正上方掃到正右方。
+    var arcCenter: NSPoint
+    var arcRadii: [CGFloat]
+    var arcLineWidth: CGFloat
+
+    /// 設計稿 96 單位座標裡的 K，app icon 與主視覺共用。
+    static let design = KGeometry(
+        bar: NSRect(x: 28, y: 20, width: 10, height: 56),
+        armCenter: NSPoint(x: 42, y: 20),
+        armRadius: 26,
+        arcCenter: NSPoint(x: 42, y: 76),
+        arcRadii: [26, 20, 14, 8],
+        arcLineWidth: 2.4
     )
-    path.line(to: NSPoint(x: right, y: top))
-    path.lineWidth = lineWidth
-    path.lineCapStyle = .round
-    path.lineJoinStyle = .round
-    return path
+
+    /// 18pt 選單列版本：弧線只留兩道、線條加粗，縮小後才不會糊成一片。
+    static let menuBar = KGeometry(
+        bar: NSRect(x: 3.5, y: 2, width: 2.4, height: 14),
+        armCenter: NSPoint(x: 7, y: 2),
+        armRadius: 6,
+        arcCenter: NSPoint(x: 7, y: 16),
+        arcRadii: [6.5, 3.5],
+        arcLineWidth: 1.1
+    )
+
+    /// 整個 K 的外框（弧線已轉成可填色的輪廓），填色或漸層都用這條路徑裁切。
+    var outline: CGPath {
+        let path = CGMutablePath()
+        path.addRect(bar)
+
+        // y 軸朝下時，角度遞增會往畫面下方轉，所以 0° 到 90° 是從右邊掃到下面。
+        let arm = NSBezierPath()
+        arm.move(to: armCenter)
+        arm.line(to: NSPoint(x: armCenter.x + armRadius, y: armCenter.y))
+        arm.appendArc(withCenter: armCenter, radius: armRadius, startAngle: 0, endAngle: 90, clockwise: false)
+        arm.close()
+        path.addPath(arm.cgPath)
+
+        for radius in arcRadii {
+            let arc = NSBezierPath()
+            arc.appendArc(withCenter: arcCenter, radius: radius, startAngle: 270, endAngle: 360, clockwise: false)
+            path.addPath(arc.cgPath.copy(strokingWithWidth: arcLineWidth, lineCap: .butt, lineJoin: .miter, miterLimit: 10))
+        }
+        return path
+    }
 }
 
-func fillCircle(x: CGFloat, y: CGFloat, radius: CGFloat, color: NSColor) {
-    color.setFill()
-    NSBezierPath(ovalIn: NSRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)).fill()
+/// 用冰藍到奶油的漸層畫 K，漸層從左下往右上，三塊共用同一道漸層所以顏色連續。
+func drawGradientK(_ geometry: KGeometry, from start: NSPoint, to end: NSPoint) {
+    let context = NSGraphicsContext.current!.cgContext
+    let gradient = CGGradient(
+        colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
+        colors: [Palette.iceBlue.cgColor, Palette.cream.cgColor] as CFArray,
+        locations: [0, 1]
+    )!
+    context.saveGState()
+    context.addPath(geometry.outline)
+    context.clip()
+    context.drawLinearGradient(gradient, start: start, end: end, options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+    context.restoreGState()
 }
 
 // MARK: - App icon
@@ -110,7 +147,7 @@ func fillCircle(x: CGFloat, y: CGFloat, radius: CGFloat, color: NSColor) {
 /// 依 Apple macOS icon 版型：1024 畫布中，圖示主體是 824×824、圓角約 185 的圓角方形，四周留陰影空間。
 func drawAppIcon() {
     let bodyRect = NSRect(x: 100, y: 100, width: 824, height: 824)
-    Palette.iconBackground.setFill()
+    Palette.background.setFill()
     NSBezierPath(roundedRect: bodyRect, xRadius: 185, yRadius: 185).fill()
 
     // 以下沿用設計稿的 96 單位座標，對應到主體區（設計稿主體是 4...92）。
@@ -120,16 +157,7 @@ func drawAppIcon() {
     transform.scale(by: scale)
     transform.concat()
 
-    NSColor.white.setStroke()
-    horseshoePath(left: 30, right: 66, top: 24, arcCenterY: 50, lineWidth: 11).stroke()
-
-    let nailRadius: CGFloat = 2.4
-    fillCircle(x: 30, y: 31, radius: nailRadius, color: Palette.blue)
-    fillCircle(x: 30, y: 45, radius: nailRadius, color: Palette.amber)
-    fillCircle(x: 38, y: 63, radius: nailRadius, color: Palette.red)
-    fillCircle(x: 66, y: 31, radius: nailRadius, color: Palette.purple)
-    fillCircle(x: 66, y: 45, radius: nailRadius, color: Palette.pink)
-    fillCircle(x: 58, y: 63, radius: nailRadius, color: Palette.green)
+    drawGradientK(.design, from: NSPoint(x: 26, y: 80), to: NSPoint(x: 82, y: 16))
 }
 
 func generateAppIcon() throws {
@@ -159,8 +187,10 @@ func generateAppIcon() throws {
 
 /// 18×18 pt 的 template image：只有 alpha 有意義，系統會依選單列深淺自動上色。
 func drawMenuBarIcon() {
-    NSColor.black.setStroke()
-    horseshoePath(left: 4.5, right: 13.5, top: 3, arcCenterY: 9, lineWidth: 2.4).stroke()
+    let context = NSGraphicsContext.current!.cgContext
+    context.addPath(KGeometry.menuBar.outline)
+    context.setFillColor(NSColor.black.cgColor)
+    context.fillPath()
 }
 
 func generateMenuBarIcon() throws {
@@ -176,31 +206,32 @@ func generateMenuBarIcon() throws {
 
 func drawHero() {
     let canvas = NSRect(x: 0, y: 0, width: 400, height: 130)
-    Palette.heroBackground.setFill()
+    Palette.background.setFill()
     NSBezierPath(roundedRect: canvas, xRadius: 10, yRadius: 10).fill()
 
-    Palette.heroHorseshoe.setStroke()
-    horseshoePath(left: 44, right: 104, top: 26, arcCenterY: 62, lineWidth: 16).stroke()
+    // K 在設計稿座標佔 x 28...68、y 20...76，放大 1.6 倍後左上角對齊 (40, 20)。
+    NSGraphicsContext.saveGraphicsState()
+    let scale: CGFloat = 1.6
+    let transform = NSAffineTransform()
+    transform.translateX(by: 40 - 28 * scale, yBy: 20 - 20 * scale)
+    transform.scale(by: scale)
+    transform.concat()
+    drawGradientK(.design, from: NSPoint(x: 26, y: 80), to: NSPoint(x: 82, y: 16))
+    NSGraphicsContext.restoreGraphicsState()
 
-    let nailRadius: CGFloat = 3.2
-    fillCircle(x: 44, y: 36, radius: nailRadius, color: Palette.blue)
-    fillCircle(x: 44, y: 56, radius: nailRadius, color: Palette.amber)
-    fillCircle(x: 56, y: 82, radius: nailRadius, color: Palette.red)
-    fillCircle(x: 104, y: 36, radius: nailRadius, color: Palette.purple)
-    fillCircle(x: 104, y: 56, radius: nailRadius, color: Palette.pink)
-    fillCircle(x: 92, y: 82, radius: nailRadius, color: .white)
-
-    let title = NSAttributedString(string: "PonyBar", attributes: [
-        .font: NSFont.systemFont(ofSize: 26, weight: .semibold),
-        .foregroundColor: NSColor.white,
+    let serifDescriptor = NSFont.systemFont(ofSize: 34, weight: .medium).fontDescriptor.withDesign(.serif)!
+    let title = NSAttributedString(string: "kamikaze", attributes: [
+        .font: NSFont(descriptor: serifDescriptor, size: 34)!,
+        .foregroundColor: Palette.cream,
     ])
-    title.draw(at: NSPoint(x: 140, y: 36))
+    title.draw(at: NSPoint(x: 140, y: 30))
 
-    let tagline = NSAttributedString(string: "A lucky little Dock for your Touch Bar", attributes: [
-        .font: NSFont.systemFont(ofSize: 11, weight: .regular),
-        .foregroundColor: Palette.heroTagline,
+    let tagline = NSAttributedString(string: "DOCK // TOUCH BAR", attributes: [
+        .font: NSFont.systemFont(ofSize: 10, weight: .medium),
+        .foregroundColor: Palette.iceBlue,
+        .kern: 3,
     ])
-    tagline.draw(at: NSPoint(x: 141, y: 72))
+    tagline.draw(at: NSPoint(x: 142, y: 80))
 }
 
 func generateHero() throws {
