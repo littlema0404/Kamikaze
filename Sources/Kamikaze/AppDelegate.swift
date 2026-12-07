@@ -17,7 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         dockTouchBarController.stop()
     }
 
-    /// 已在執行時再次打開 PonyBar（Finder、Launchpad、Spotlight）就顯示設定視窗。
+    /// 已在執行時再次打開 Kamikaze（Finder、Launchpad、Spotlight）就顯示設定視窗。
     /// 隱藏選單列圖示後，這是回到設定的入口。
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         settingsWindowController.show()
@@ -26,13 +26,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func setUpStatusItem() {
         let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        statusItem.button?.image = .ponyBarTemplate
+        statusItem.button?.image = .kamikazeTemplate
 
         let menu = NSMenu()
         menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(showSettings), keyEquivalent: ",")
             .target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: String(localized: "Quit PonyBar"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: String(localized: "Quit Kamikaze"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         statusItem.menu = menu
 
         menuBarIconSubscription = settings.$showsMenuBarIcon.sink { isVisible in

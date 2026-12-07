@@ -1,9 +1,9 @@
 /* 選單列 */
 "Settings…" = "設定…";
-"Quit PonyBar" = "結束 PonyBar";
+"Quit Kamikaze" = "結束 Kamikaze";
 
 /* 設定視窗 */
-"PonyBar Settings" = "PonyBar 設定";
+"Kamikaze Settings" = "Kamikaze 設定";
 
 "Show only running apps" = "只顯示正在執行的 app";
 "Show running indicators" = "顯示執行中圓點";
@@ -15,9 +15,9 @@
 
 "General" = "一般";
 "Show icon in menu bar" = "在選單列顯示圖示";
-"Open PonyBar again from Finder, Launchpad, or Spotlight to show this settings window." = "從 Finder、Launchpad 或 Spotlight 再次打開 PonyBar 會顯示這個設定視窗。";
+"Open Kamikaze again from Finder, Launchpad, or Spotlight to show this settings window." = "從 Finder、Launchpad 或 Spotlight 再次打開 Kamikaze 會顯示這個設定視窗。";
 "Launch at login" = "登入時自動開啟";
-"Allow PonyBar in Login Items in System Settings." = "需要在系統設定的登入項目中允許 PonyBar。";
+"Allow Kamikaze in Login Items in System Settings." = "需要在系統設定的登入項目中允許 Kamikaze。";
 "Open System Settings" = "打開系統設定";
 "Couldn't change login item: %@" = "無法變更登入項目：%@";
 "Quit" = "結束";

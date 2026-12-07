@@ -76,7 +76,7 @@ final class AppSettings: ObservableObject {
         didSet { defaults.set(showsClock, forKey: Key.showsClock) }
     }
 
-    /// 隱藏時，再次打開 PonyBar 會顯示設定視窗，見 `AppDelegate.applicationShouldHandleReopen`。
+    /// 隱藏時，再次打開 Kamikaze 會顯示設定視窗，見 `AppDelegate.applicationShouldHandleReopen`。
     @Published var showsMenuBarIcon: Bool {
         didSet { defaults.set(showsMenuBarIcon, forKey: Key.showsMenuBarIcon) }
     }

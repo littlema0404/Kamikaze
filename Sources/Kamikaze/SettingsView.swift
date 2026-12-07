@@ -41,14 +41,14 @@ struct SettingsView: View {
             Section("General") {
                 Toggle("Show icon in menu bar", isOn: $settings.showsMenuBarIcon)
                 if !settings.showsMenuBarIcon {
-                    Text("Open PonyBar again from Finder, Launchpad, or Spotlight to show this settings window.")
+                    Text("Open Kamikaze again from Finder, Launchpad, or Spotlight to show this settings window.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
                 Toggle("Launch at login", isOn: launchAtLoginBinding)
                 if launchAtLoginRequiresApproval {
                     HStack {
-                        Text("Allow PonyBar in Login Items in System Settings.")
+                        Text("Allow Kamikaze in Login Items in System Settings.")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                         Button("Open System Settings") { LaunchAtLogin.openSystemSettings() }
@@ -60,7 +60,7 @@ struct SettingsView: View {
                         .foregroundStyle(.red)
                 }
                 // 隱藏選單列圖示時，選單裡的「結束」也看不到，這裡留一個結束的地方。
-                LabeledContent("Quit PonyBar") {
+                LabeledContent("Quit Kamikaze") {
                     Button("Quit") { NSApp.terminate(nil) }
                 }
             }
@@ -132,9 +132,9 @@ struct SettingsView: View {
     }
 }
 
-/// 設定視窗。PonyBar 沒有 Dock 圖示，打開時要主動把 app 帶到前景。
+/// 設定視窗。Kamikaze 沒有 Dock 圖示，打開時要主動把 app 帶到前景。
 final class SettingsWindowController: NSWindowController {
-    private static let frameAutosaveName = "PonyBarSettingsWindow"
+    private static let frameAutosaveName = "KamikazeSettingsWindow"
     private static let defaultContentSize = NSSize(width: 480, height: 760)
 
     convenience init(settings: AppSettings) {
@@ -143,7 +143,7 @@ final class SettingsWindowController: NSWindowController {
         hostingController.sizingOptions = [.minSize]
 
         let window = NSWindow(contentViewController: hostingController)
-        window.title = String(localized: "PonyBar Settings")
+        window.title = String(localized: "Kamikaze Settings")
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         window.isReleasedWhenClosed = false
         window.setContentSize(Self.defaultContentSize)

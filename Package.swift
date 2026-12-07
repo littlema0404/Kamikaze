@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "PonyBar",
+    name: "Kamikaze",
     platforms: [.macOS(.v13)],
     targets: [
         .executableTarget(
-            name: "PonyBar",
-            path: "Sources/PonyBar",
+            name: "Kamikaze",
+            path: "Sources/Kamikaze",
             swiftSettings: [.swiftLanguageMode(.v5)]
         )
     ]

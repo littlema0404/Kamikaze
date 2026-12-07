@@ -3,14 +3,14 @@ import Combine
 
 /// 把 Dock 與亮度、音量、時間等控制項顯示在 Touch Bar 上，並依設定與系統狀態更新。
 final class DockTouchBarController: NSObject {
-    private static let trayIdentifier = NSTouchBarItem.Identifier("com.pony.PonyBar.tray")
-    private static let dockIdentifier = NSTouchBarItem.Identifier("com.pony.PonyBar.dock")
-    private static let brightnessButtonIdentifier = NSTouchBarItem.Identifier("com.pony.PonyBar.brightnessButton")
-    private static let brightnessSliderIdentifier = NSTouchBarItem.Identifier("com.pony.PonyBar.brightnessSlider")
-    private static let volumeButtonIdentifier = NSTouchBarItem.Identifier("com.pony.PonyBar.volumeButton")
-    private static let volumeSliderIdentifier = NSTouchBarItem.Identifier("com.pony.PonyBar.volumeSlider")
-    private static let muteIdentifier = NSTouchBarItem.Identifier("com.pony.PonyBar.mute")
-    private static let clockIdentifier = NSTouchBarItem.Identifier("com.pony.PonyBar.clock")
+    private static let trayIdentifier = NSTouchBarItem.Identifier("com.pony.Kamikaze.tray")
+    private static let dockIdentifier = NSTouchBarItem.Identifier("com.pony.Kamikaze.dock")
+    private static let brightnessButtonIdentifier = NSTouchBarItem.Identifier("com.pony.Kamikaze.brightnessButton")
+    private static let brightnessSliderIdentifier = NSTouchBarItem.Identifier("com.pony.Kamikaze.brightnessSlider")
+    private static let volumeButtonIdentifier = NSTouchBarItem.Identifier("com.pony.Kamikaze.volumeButton")
+    private static let volumeSliderIdentifier = NSTouchBarItem.Identifier("com.pony.Kamikaze.volumeSlider")
+    private static let muteIdentifier = NSTouchBarItem.Identifier("com.pony.Kamikaze.mute")
+    private static let clockIdentifier = NSTouchBarItem.Identifier("com.pony.Kamikaze.clock")
 
     /// 圖示左右各留的空間（pt），格子寬度 = 圖示大小 + 這個值。
     private static let appItemHorizontalPadding: CGFloat = 12
@@ -85,7 +85,7 @@ final class DockTouchBarController: NSObject {
     /// Control Strip 上的按鈕，Dock 被關掉後點它可以重新叫出來。
     private lazy var trayItem: NSCustomTouchBarItem = {
         let item = NSCustomTouchBarItem(identifier: Self.trayIdentifier)
-        item.view = NSButton(image: .ponyBarTemplate, target: self, action: #selector(presentFromControlStrip))
+        item.view = NSButton(image: .kamikazeTemplate, target: self, action: #selector(presentFromControlStrip))
         return item
     }()
 
@@ -314,7 +314,7 @@ final class DockTouchBarController: NSObject {
             configuration.activates = true
             NSWorkspace.shared.openApplication(at: item.url, configuration: configuration) { _, error in
                 if let error {
-                    NSLog("PonyBar: 無法開啟 \(item.url.path): \(error.localizedDescription)")
+                    NSLog("Kamikaze: 無法開啟 \(item.url.path): \(error.localizedDescription)")
                 }
             }
         }
