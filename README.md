@@ -1,6 +1,8 @@
-![PonyBar](docs/hero.png)
+![Kamikaze](docs/hero.png)
 
-# PonyBar
+# Kamikaze
+
+名稱取自 Of Monsters and Men 的歌曲〈Kamikaze〉。
 
 把 macOS Dock 常駐顯示在 Touch Bar 上，並可加上亮度、音量與時間。
 
@@ -11,7 +13,7 @@
 - 獨立的靜音按鈕
 - 可自訂格式的時間
 - 設定視窗可以拖動排列 Touch Bar 項目順序，並即時預覽
-- 設定：只顯示執行中的 app、執行中圓點、圖示大小、app 間距、登入時自動開啟、是否在選單列顯示圖示（隱藏後再次打開 PonyBar 即可回到設定）
+- 設定：只顯示執行中的 app、執行中圓點、圖示大小、app 間距、登入時自動開啟、是否在選單列顯示圖示（隱藏後再次打開 Kamikaze 即可回到設定）
 - 介面支援英文與繁體中文，跟著系統語言切換
 
 ## 建置
@@ -20,16 +22,16 @@
 
 ```bash
 ./scripts/build-app.sh
-open build/PonyBar.app
+open build/Kamikaze.app
 ```
 
-包成 dmg（輸出到 `build/PonyBar-<版本>.dmg`）：
+包成 dmg（輸出到 `build/Kamikaze-<版本>.dmg`）：
 
 ```bash
 ./scripts/build-dmg.sh
 ```
 
-打開 dmg 後把 PonyBar 拖到「應用程式」即可安裝。dmg 只有 ad-hoc 簽章、沒有經過 Apple 公證，在別台 Mac 第一次開啟會被 Gatekeeper 擋下：在 Finder 對 PonyBar 按右鍵選「打開」，或到「系統設定 → 隱私權與安全性」按「強制打開」。
+打開 dmg 後把 Kamikaze 拖到「應用程式」即可安裝。dmg 只有 ad-hoc 簽章、沒有經過 Apple 公證，在別台 Mac 第一次開啟會被 Gatekeeper 擋下：在 Finder 對 Kamikaze 按右鍵選「打開」，或到「系統設定 → 隱私權與安全性」按「強制打開」。
 
 圖示素材（app icon、選單列 icon、本頁主視覺）由腳本產生：
 
@@ -39,4 +41,4 @@ swift scripts/generate-assets.swift
 
 ## 注意
 
-PonyBar 用 private API（`DFRFoundation`、`DisplayServices`）讓 Touch Bar 常駐並調整內建螢幕亮度，因此無法上架 App Store，新版 macOS 也可能讓它失效。
+Kamikaze 用 private API（`DFRFoundation`、`DisplayServices`）讓 Touch Bar 常駐並調整內建螢幕亮度，因此無法上架 App Store，新版 macOS 也可能讓它失效。
