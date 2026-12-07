@@ -2,6 +2,8 @@
 
 # Kamikaze
 
+繁體中文 | [English](README.en.md)
+
 名稱取自 Of Monsters and Men 的歌曲〈Kamikaze〉。
 
 把 macOS Dock 常駐顯示在 Touch Bar 上，並可加上亮度、音量與時間。
